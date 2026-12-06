@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase, rpc, must } from '@/lib/supabase';
 import AdminSetup from '@/components/AdminSetup';
 import AdminEvents from '@/components/AdminEvents';
+import OverviewTab from '@/components/AdminOverview';
 import { PeopleTab, LeadTab, RequestsTab, ActivityTab } from '@/components/AdminPeople';
 
 const TABS = [
+  ['overview', 'Overview'],
   ['people', 'Members & registrations'],
   ['lead', 'Leadboard'],
   ['requests', 'Requests'],
@@ -24,7 +26,7 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
 
-  const [tab, setTab] = useState('people');
+  const [tab, setTab] = useState('overview');
   const [semesters, setSemesters] = useState([]);
   const [semId, setSemId] = useState(null);
   const [depts, setDepts] = useState([]);
@@ -180,6 +182,7 @@ export default function AdminPage() {
           <div className="notice info">Create your first semester under “Club setup”.</div>
         )}
         {tab === 'setup' && <AdminSetup {...common} settings={settings} session={session} setSemId={setSemId} />}
+        {sem && tab === 'overview' && <OverviewTab {...common} />}
         {sem && tab === 'people' && <PeopleTab {...common} />}
         {sem && tab === 'lead' && <LeadTab {...common} />}
         {sem && tab === 'requests' && <RequestsTab {...common} />}
