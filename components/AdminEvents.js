@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { supabase, rpc, must } from '@/lib/supabase';
+import ImageField from '@/components/ImageField';
 
 export default function AdminEvents({ sem, semesters, depts, say }) {
   const [events, setEvents] = useState([]);
@@ -134,8 +135,7 @@ function EventEditor({ ev, depts, say, onChange }) {
           </div>
           <label>Description</label>
           <textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} style={{ minHeight: 120 }} />
-          <label>Picture link <span className="hint">(optional, a direct image URL)</span></label>
-          <input type="url" value={f.image_url} onChange={(e) => setF({ ...f, image_url: e.target.value })} />
+          <ImageField label="Event picture" hint="(optional)" folder="events" maxSide={1200} value={f.image_url} onChange={(u) => setF({ ...f, image_url: u })} say={say} />
           <label>Leadboard positions <span className="hint">(comma separated, leave empty if the event has none)</span></label>
           <input type="text" value={f.positions} onChange={(e) => setF({ ...f, positions: e.target.value })} />
           <label className="check" style={{ marginTop: 12 }}>
