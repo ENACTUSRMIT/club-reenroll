@@ -6,7 +6,7 @@ import { REG_LABEL, STATUS_LABEL, fmtDateTime } from '@/lib/helpers';
 import { exportSemester } from '@/lib/export';
 
 // Loads everything about one semester and keeps it fresh.
-function useSemData(sem, say) {
+export function useSemData(sem, say) {
   const [d, setD] = useState({ enrollments: [], regs: [], leads: [], reductions: [], events: [] });
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
@@ -16,7 +16,7 @@ function useSemData(sem, say) {
         must(supabase.from('registrations').select('*').eq('semester_id', sem.id).order('id')),
         must(supabase.from('lead_applications').select('*').eq('semester_id', sem.id).order('id')),
         must(supabase.from('reduction_requests').select('*').eq('semester_id', sem.id).order('id')),
-        must(supabase.from('events').select('*').eq('semester_id', sem.id).order('sort').order('id')),
+        must(supabase.from('events').select('*, event_slots(*)').eq('semester_id', sem.id).order('sort').order('id')),
       ]);
       setD({ enrollments, regs, leads, reductions, events });
     } catch (e) { say(e.message, true); }
@@ -26,7 +26,7 @@ function useSemData(sem, say) {
   return { ...d, loading, load };
 }
 
-function useLookups(data, depts) {
+export function useLookups(data, depts) {
   return useMemo(() => {
     const person = Object.fromEntries(data.enrollments.map((e) => [e.sid, e]));
     const dept = Object.fromEntries(depts.map((x) => [x.id, x.name]));
