@@ -210,27 +210,6 @@ export default function MemberPage() {
       <div className="wrap">
         {!sem && <div className="notice warn">There is no open semester yet. Please come back later.</div>}
 
-        {sem && enrolled && isActive && counted >= effectiveMin && (
-          <div className="notice ok" style={{ fontSize: 16 }}>
-            <b>You are all set, {String(enrolled.full_name || '').split(' ').slice(-1)[0] || 'thank you'}! 🎉</b>
-            <div style={{ marginTop: 4, whiteSpace: 'pre-line' }}>
-              {settings.done_text || `Thank you for re-enrolling. You are registered for ${counted} event${counted === 1 ? '' : 's'} this semester. Leaders create leaders, and we are glad to have you on board. See you at the events!`}
-            </div>
-            {winState === 'open' && <div className="muted small" style={{ marginTop: 6 }}>You can still change your choices until registration closes.</div>}
-          </div>
-        )}
-        {sem && enrolled && isActive && counted < effectiveMin && reduction?.status === 'pending' && counted >= reduction.requested_min && (
-          <div className="notice info">
-            <b>Thank you!</b> You are registered for {counted} event{counted === 1 ? '' : 's'}, and your request to join only {reduction.requested_min} is waiting for the Executive Board. We will get back to you soon.
-          </div>
-        )}
-        {sem && enrolled && !isActive && (
-          <div className="notice info">
-            <b>Thank you for letting us know.</b> Your answer is saved
-            {enrolled.status === 'last_day' ? ', and thank you for everything you have given the club. We wish you all the best!' : '. We hope to see you back soon.'}
-          </div>
-        )}
-
         {sem && (
           <div className={`notice ${winState === 'open' ? 'ok' : winState === 'before' ? 'info' : 'warn'}`}>
             {winState === 'before' && (
@@ -307,9 +286,9 @@ export default function MemberPage() {
             <div className="card">
               <h2>2. Choose your events</h2>
               <p className="muted" style={{ marginTop: 0 }}>
-                Each active member joins at least <b>{sem.min_events}</b> events. Register as a <b>Member</b> in the slot of your department,
-                and/or <b>apply for a Leadboard position</b> – the Executive Board picks the leaders afterwards. Being selected for a Leadboard
-                position releases your Member slot in that event.
+                Each active member joins at least <b>{sem.min_events}</b> events. An event is only open to the departments listed on its card.
+                Register as a <b>Member</b> in the slot of your department, and/or <b>apply for a Leadboard position</b> – the Executive Board picks
+                the leaders afterwards. Being selected for a Leadboard position releases your Member slot in that event.
               </p>
               {missingMandatory.length > 0 && (
                 <div className="notice warn">
@@ -337,17 +316,45 @@ export default function MemberPage() {
               {events.length === 0 && <div className="notice info">No events have been published for this semester yet.</div>}
             </div>
 
-            <div className="card" style={{ marginTop: 16 }}>
-              <h2>3. Need fewer events?</h2>
-              <ReductionBox
-                reduction={reduction}
-                counted={counted}
-                min={sem.min_events}
-                canAct={canAct}
-                onSend={askReduction}
-                onCancel={cancelReduction}
-              />
-            </div>
+            {(counted < effectiveMin || reduction) && (
+              <div className="card" style={{ marginTop: 16 }}>
+                <h2>3. Need fewer events?</h2>
+                <ReductionBox
+                  reduction={reduction}
+                  counted={counted}
+                  min={sem.min_events}
+                  canAct={canAct}
+                  onSend={askReduction}
+                  onCancel={cancelReduction}
+                />
+              </div>
+            )}
+
+            {isActive && counted >= effectiveMin && (
+              <div className="notice ok" style={{ marginTop: 16, fontSize: 16 }}>
+                {counted > effectiveMin ? (
+                  <>
+                    <b>Wow, {counted} events! 🙌</b>
+                    <div style={{ marginTop: 4, whiteSpace: 'pre-line' }}>
+                      {settings.over_text || `You registered ${counted - effectiveMin} more than the minimum. Thank you for going the extra mile for the club, we really appreciate your energy!`}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <b>You are all set, {String(enrolled.full_name || '').split(' ').slice(-1)[0] || 'thank you'}! 🎉</b>
+                    <div style={{ marginTop: 4, whiteSpace: 'pre-line' }}>
+                      {settings.done_text || `Thank you for re-enrolling. You are registered for ${counted} event${counted === 1 ? '' : 's'} this semester. Leaders create leaders, and we are glad to have you on board. See you at the events!`}
+                    </div>
+                  </>
+                )}
+                {winState === 'open' && <div className="muted small" style={{ marginTop: 6 }}>You can still change your choices until registration closes.</div>}
+              </div>
+            )}
+            {isActive && counted < effectiveMin && reduction?.status === 'pending' && counted >= reduction.requested_min && (
+              <div className="notice info" style={{ marginTop: 16 }}>
+                <b>Thank you!</b> You are registered for {counted} event{counted === 1 ? '' : 's'}, and your request to join only {reduction.requested_min} is waiting for the Executive Board. We will get back to you soon.
+              </div>
+            )}
           </>
         )}
 
@@ -373,15 +380,14 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
   // a combined group (e.g. Program = Operation + HR) counts as "own" for the departments it covers
   const isOwn = (id) => id === myDept || (depts.find((d) => d.id === id)?.covers || []).includes(myDept);
   const ownSlot = slots.find((x) => isOwn(x.department_id));
-  const hasOwnSlot = !!ownSlot;
+  const ownSlots = slots.filter((x) => isOwn(x.department_id));
+  const allowed = ownSlots.length > 0; // events are only open to the departments that have a slot
   const [role, setRole] = useState('');
-  const [reason, setReason] = useState('');
-  const chosen = Number(role) || (hasOwnSlot ? ownSlot.department_id : slots[0]?.department_id);
+  const chosen = Number(role) || ownSlot?.department_id;
   const chosenSlot = slots.find((s) => s.department_id === chosen);
-  const isCross = chosen && !isOwn(chosen);
   const full = chosenSlot && chosenSlot.capacity !== null && chosenSlot.taken >= chosenSlot.capacity;
 
-  const cls = reg?.status === 'confirmed' ? 'green' : reg?.status === 'pending_cross' ? 'amber' : 'blue';
+  const cls = reg?.status === 'confirmed' ? 'green' : 'blue';
 
   return (
     <div className="event">
@@ -417,7 +423,7 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
               {reg.status === 'waitlist' ? ` #${reg.wait_pos}` : ''}
             </span>{' '}
             <span className="small muted">
-              as Member ({deptName[reg.slot_department_id]}){reg.is_cross ? ' – cross role' : ''}
+              as Member ({deptName[reg.slot_department_id]})
             </span>
             <div className="actions">
               <button className="danger small" disabled={!canAct} onClick={() => onCancel(ev.id)}>
@@ -425,39 +431,33 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
               </button>
             </div>
           </div>
-        ) : slots.length > 0 ? (
+        ) : allowed ? (
           <div>
-            {slots.length > 1 && (
+            {ownSlots.length > 1 && (
               <>
                 <label style={{ marginTop: 0 }}>Join as Member of</label>
                 <select value={String(chosen || '')} onChange={(e) => setRole(e.target.value)}>
-                  {slots.map((s) => (
-                    <option key={s.department_id} value={s.department_id}>
-                      {deptName[s.department_id]}{!isOwn(s.department_id) ? ' (cross role)' : ''}
-                    </option>
+                  {ownSlots.map((s) => (
+                    <option key={s.department_id} value={s.department_id}>{deptName[s.department_id]}</option>
                   ))}
                 </select>
               </>
             )}
-            {isCross && (
-              <>
-                <label>Why do you want this role? <span className="hint">(the Executive Board approves cross roles)</span></label>
-                <textarea value={reason} onChange={(e) => setReason(e.target.value)} />
-              </>
-            )}
             <div className="actions">
-              <button disabled={!canAct || !chosen || (isCross && !reason.trim())} onClick={() => onRegister(ev.id, chosen, reason)}>
-                {full ? 'Join waitlist' : isCross ? 'Request this role' : 'Register as Member'}
+              <button disabled={!canAct || !chosen} onClick={() => onRegister(ev.id, chosen, '')}>
+                {full ? 'Join waitlist' : 'Register as Member'}
               </button>
             </div>
           </div>
-        ) : null}
+        ) : (
+          <div className="muted small">This event is not open for your department.</div>
+        )}
 
-        {(ev.lead_positions || []).length > 0 && (
+        {allowed && (ev.lead_positions || []).length > 0 && (
           <>
             <div className="sep" />
             <div>
-              <p className="sub">Leadboard (open to everyone)</p>
+              <p className="sub">Leadboard (same departments as the slots above)</p>
               <div className="pill-list">
                 {ev.lead_positions.map((p) => {
                   const l = leads.find((x) => x.position === p);
