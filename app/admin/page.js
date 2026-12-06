@@ -20,6 +20,7 @@ export default function AdminPage() {
   const [info, setInfo] = useState(null);
   const [login, setLogin] = useState({ email: '', password: '' });
   const [err, setErr] = useState('');
+  const [claimTitle, setClaimTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -84,8 +85,7 @@ export default function AdminPage() {
 
   const claim = async () => {
     try {
-      const title = window.prompt('Your role in the club (e.g. President):', '') || '';
-      await rpc('claim_first_admin', { p_title: title });
+      await rpc('claim_first_admin', { p_title: claimTitle.trim() });
       await checkAdmin();
     } catch (e) {
       setErr(e.message);
@@ -124,10 +124,15 @@ export default function AdminPage() {
           {info.can_claim && (
             <>
               <div className="notice info">The admin list is empty. You can become the first admin of this club app.</div>
-              <button onClick={claim}>Make me the first admin</button>{' '}
+              <label>Your role in the club (e.g. President)</label>
+              <input value={claimTitle} onChange={(e) => setClaimTitle(e.target.value)} placeholder="President" />
+              <div className="actions" style={{ marginBottom: 12 }}>
+                <button onClick={claim}>Make me the first admin</button>{' '}
+                <button className="ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>
+              </div>
             </>
           )}
-          <button className="ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>
+          {!info.can_claim && <button className="ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>}
           {err && <div className="notice error" style={{ marginTop: 12 }}>{err}</div>}
         </div>
       </div>
