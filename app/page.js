@@ -178,10 +178,13 @@ export default function MemberPage() {
     <>
       <div className="hero">
         <div className="inner">
-          <h1>
-            <span>[{settings.club_name}]</span> Member Re-enrollment &amp; Event Allocation
-            {sem ? ` – ${sem.name}` : ''}
-          </h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            {settings.logo_url ? <img src={settings.logo_url} alt="" style={{ height: 52, maxWidth: 140, objectFit: 'contain', flex: '0 0 auto' }} /> : null}
+            <h1>
+              <span>[{settings.club_name}]</span> Member Re-enrollment &amp; Event Allocation
+              {sem ? ` – ${sem.name}` : ''}
+            </h1>
+          </div>
           {settings.welcome_text ? <p>{settings.welcome_text}</p> : null}
         </div>
       </div>
