@@ -513,8 +513,31 @@ begin
   end loop;
 end $$;
 
+-- table privileges (RLS above still decides who can actually read or write rows)
+grant usage on schema public to anon, authenticated;
+grant select on settings, departments, semesters, events, event_slots to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
 -- internal helpers must not be callable from the browser
 revoke execute on function promote_waitlist(bigint, bigint) from public, anon, authenticated;
 revoke execute on function log_action(bigint, text, text, text) from public, anon, authenticated;
 revoke execute on function assert_open(bigint) from public, anon, authenticated;
 revoke execute on function slots_changed() from public, anon, authenticated;
+
+-- ---------- image upload (club logo + event pictures) ----------
+-- Safe to run again.
+alter table settings add column if not exists logo_url text not null default '';
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('club-images', 'club-images', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public = true, file_size_limit = 2097152, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "club images: admins upload" on storage.objects;
+create policy "club images: admins upload" on storage.objects
+  for insert to authenticated with check (bucket_id = 'club-images' and public.is_admin());
+
+drop policy if exists "club images: admins delete" on storage.objects;
+create policy "club images: admins delete" on storage.objects
+  for delete to authenticated using (bucket_id = 'club-images' and public.is_admin());
