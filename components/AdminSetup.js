@@ -21,7 +21,7 @@ function ClubBox({ settings, say, reload }) {
   useEffect(() => setF(settings), [settings]);
   const save = async () => {
     try {
-      await must(supabase.from('settings').update({ club_name: f.club_name, welcome_text: f.welcome_text, logo_url: (f.logo_url || '').trim() }).eq('id', 1));
+      await must(supabase.from('settings').update({ club_name: f.club_name, welcome_text: f.welcome_text, done_text: f.done_text || '', logo_url: (f.logo_url || '').trim() }).eq('id', 1));
       say('Saved');
       reload();
     } catch (e) { say(e.message, true); }
@@ -34,6 +34,8 @@ function ClubBox({ settings, say, reload }) {
       <ImageField label="Club logo" hint="(shown at the top of the member page)" folder="logo" maxSide={400} value={f.logo_url || ''} onChange={(u) => setF({ ...f, logo_url: u })} say={say} />
       <label>Welcome message <span className="hint">(shown at the top of the member page)</span></label>
       <textarea value={f.welcome_text || ''} onChange={(e) => setF({ ...f, welcome_text: e.target.value })} />
+      <label>Thank-you message <span className="hint">(shown when a member has registered enough events; leave empty for the default)</span></label>
+      <textarea value={f.done_text || ''} placeholder="Thank you for re-enrolling! … " onChange={(e) => setF({ ...f, done_text: e.target.value })} />
       <div className="actions"><button onClick={save}>Save</button></div>
     </div>
   );
@@ -53,6 +55,11 @@ function DeptBox({ depts, say, reload }) {
     try { await must(supabase.from('departments').update({ name: value.trim() }).eq('id', d.id)); say('Renamed'); reload(); }
     catch (e) { say(e.message, true); }
   };
+  const setCovers = async (d, id, on) => {
+    const next = on ? [...new Set([...(d.covers || []), id])] : (d.covers || []).filter((x) => x !== id);
+    try { await must(supabase.from('departments').update({ covers: next }).eq('id', d.id)); reload(); }
+    catch (e) { say(e.message, true); }
+  };
   const remove = async (d) => {
     if (!window.confirm(`Delete department "${d.name}"?`)) return;
     try { await must(supabase.from('departments').delete().eq('id', d.id)); reload(); }
@@ -63,9 +70,25 @@ function DeptBox({ depts, say, reload }) {
       <h2>Departments</h2>
       <p className="muted small" style={{ marginTop: 0 }}>Every club has its own structure. Add, rename or remove departments here; they appear in the member form and in the slot table of each event.</p>
       {depts.map((d) => (
-        <div key={d.id} className="row" style={{ marginBottom: 6, alignItems: 'center' }}>
-          <input type="text" defaultValue={d.name} onBlur={(e) => rename(d, e.target.value)} />
-          <div style={{ flex: '0 0 auto' }}><button className="danger small" onClick={() => remove(d)}>Delete</button></div>
+        <div key={d.id} style={{ marginBottom: 10 }}>
+          <div className="row" style={{ alignItems: 'center' }}>
+            <input type="text" defaultValue={d.name} onBlur={(e) => rename(d, e.target.value)} />
+            <div style={{ flex: '0 0 auto' }}><button className="danger small" onClick={() => remove(d)}>Delete</button></div>
+          </div>
+          <details style={{ marginTop: 4 }} open={(d.covers || []).length > 0}>
+            <summary className="muted small" style={{ cursor: 'pointer' }}>
+              {(d.covers || []).length ? `Combined group: also open to ${(d.covers || []).map((id) => depts.find((x) => x.id === id)?.name).filter(Boolean).join(' + ')}` : 'Make this a combined group (optional)'}
+            </summary>
+            <p className="muted small" style={{ margin: '6px 0' }}>
+              Use this for a team that merges several departments in small events, for example <b>Program = Operation + Human Resources</b>.
+              Members of the ticked departments can take its slots as their own (no cross-role approval). A combined group is not offered in the member&apos;s own-department list.
+            </p>
+            {depts.filter((o) => o.id !== d.id && !(o.covers || []).length).map((o) => (
+              <label key={o.id} className="check" style={{ display: 'inline-flex', marginRight: 14 }}>
+                <input type="checkbox" checked={(d.covers || []).includes(o.id)} onChange={(e) => setCovers(d, o.id, e.target.checked)} /> {o.name}
+              </label>
+            ))}
+          </details>
         </div>
       ))}
       <div className="row" style={{ marginTop: 10 }}>
