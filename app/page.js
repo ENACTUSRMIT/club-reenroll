@@ -210,6 +210,27 @@ export default function MemberPage() {
       <div className="wrap">
         {!sem && <div className="notice warn">There is no open semester yet. Please come back later.</div>}
 
+        {sem && enrolled && isActive && counted >= effectiveMin && (
+          <div className="notice ok" style={{ fontSize: 16 }}>
+            <b>You are all set, {String(enrolled.full_name || '').split(' ').slice(-1)[0] || 'thank you'}! 🎉</b>
+            <div style={{ marginTop: 4, whiteSpace: 'pre-line' }}>
+              {settings.done_text || `Thank you for re-enrolling. You are registered for ${counted} event${counted === 1 ? '' : 's'} this semester. Leaders create leaders, and we are glad to have you on board. See you at the events!`}
+            </div>
+            {winState === 'open' && <div className="muted small" style={{ marginTop: 6 }}>You can still change your choices until registration closes.</div>}
+          </div>
+        )}
+        {sem && enrolled && isActive && counted < effectiveMin && reduction?.status === 'pending' && counted >= reduction.requested_min && (
+          <div className="notice info">
+            <b>Thank you!</b> You are registered for {counted} event{counted === 1 ? '' : 's'}, and your request to join only {reduction.requested_min} is waiting for the Executive Board. We will get back to you soon.
+          </div>
+        )}
+        {sem && enrolled && !isActive && (
+          <div className="notice info">
+            <b>Thank you for letting us know.</b> Your answer is saved
+            {enrolled.status === 'last_day' ? ', and thank you for everything you have given the club. We wish you all the best!' : '. We hope to see you back soon.'}
+          </div>
+        )}
+
         {sem && (
           <div className={`notice ${winState === 'open' ? 'ok' : winState === 'before' ? 'info' : 'warn'}`}>
             {winState === 'before' && (
@@ -246,7 +267,7 @@ export default function MemberPage() {
                 <label>Department *</label>
                 <select value={form.dept} onChange={(e) => setForm({ ...form, dept: e.target.value })}>
                   <option value="">Choose…</option>
-                  {depts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  {depts.filter((d) => !(d.covers || []).length).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </div>
               <div>
@@ -304,6 +325,7 @@ export default function MemberPage() {
                   avail={avail.filter((a) => a.event_id === ev.id)}
                   state={state}
                   myDept={enrolled.department_id}
+                  depts={depts}
                   deptName={deptName}
                   canAct={canAct}
                   onRegister={registerEvent}
@@ -338,7 +360,7 @@ export default function MemberPage() {
   );
 }
 
-function EventCard({ ev, avail, state, myDept, deptName, canAct, onRegister, onCancel, onApply, onWithdraw }) {
+function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegister, onCancel, onApply, onWithdraw }) {
   const slots = [...(ev.event_slots || [])]
     .map((s) => {
       const a = avail.find((x) => x.department_id === s.department_id) || { taken: 0, waiting: 0 };
@@ -348,12 +370,15 @@ function EventCard({ ev, avail, state, myDept, deptName, canAct, onRegister, onC
 
   const reg = state?.registrations?.find((r) => r.event_id === ev.id);
   const leads = (state?.leads || []).filter((l) => l.event_id === ev.id);
-  const hasOwnSlot = slots.some((s) => s.department_id === myDept);
+  // a combined group (e.g. Program = Operation + HR) counts as "own" for the departments it covers
+  const isOwn = (id) => id === myDept || (depts.find((d) => d.id === id)?.covers || []).includes(myDept);
+  const ownSlot = slots.find((x) => isOwn(x.department_id));
+  const hasOwnSlot = !!ownSlot;
   const [role, setRole] = useState('');
   const [reason, setReason] = useState('');
-  const chosen = Number(role) || (hasOwnSlot ? myDept : slots[0]?.department_id);
+  const chosen = Number(role) || (hasOwnSlot ? ownSlot.department_id : slots[0]?.department_id);
   const chosenSlot = slots.find((s) => s.department_id === chosen);
-  const isCross = chosen && chosen !== myDept;
+  const isCross = chosen && !isOwn(chosen);
   const full = chosenSlot && chosenSlot.capacity !== null && chosenSlot.taken >= chosenSlot.capacity;
 
   const cls = reg?.status === 'confirmed' ? 'green' : reg?.status === 'pending_cross' ? 'amber' : 'blue';
@@ -408,7 +433,7 @@ function EventCard({ ev, avail, state, myDept, deptName, canAct, onRegister, onC
                 <select value={String(chosen || '')} onChange={(e) => setRole(e.target.value)}>
                   {slots.map((s) => (
                     <option key={s.department_id} value={s.department_id}>
-                      {deptName[s.department_id]}{s.department_id !== myDept ? ' (cross role)' : ''}
+                      {deptName[s.department_id]}{!isOwn(s.department_id) ? ' (cross role)' : ''}
                     </option>
                   ))}
                 </select>
