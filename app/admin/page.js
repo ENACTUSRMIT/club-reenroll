@@ -5,16 +5,17 @@ import { supabase, rpc, must } from '@/lib/supabase';
 import AdminSetup from '@/components/AdminSetup';
 import AdminEvents from '@/components/AdminEvents';
 import OverviewTab from '@/components/AdminOverview';
+import DashboardTab from '@/components/AdminDashboard';
 import { PeopleTab, LeadTab, RequestsTab, ActivityTab } from '@/components/AdminPeople';
 
-const TABS = [
-  ['overview', 'Overview'],
-  ['people', 'Members & registrations'],
-  ['lead', 'Leadboard'],
-  ['requests', 'Requests'],
-  ['events', 'Events & slots'],
-  ['setup', 'Club setup'],
-  ['activity', 'Activity log'],
+const NAV = [
+  { items: [['dashboard', 'Dashboard']] },
+  {
+    title: 'Registrations',
+    items: [['overview', 'Events overview'], ['people', 'Members'], ['lead', 'Leadboard'], ['requests', 'Requests']],
+  },
+  { title: 'Setup', items: [['events', 'Events & slots'], ['setup', 'Club setup']] },
+  { title: 'Audit', items: [['activity', 'Activity log']] },
 ];
 
 export default function AdminPage() {
@@ -26,11 +27,14 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
 
-  const [tab, setTab] = useState('overview');
+  const [tab, setTab] = useState('dashboard');
   const [semesters, setSemesters] = useState([]);
   const [semId, setSemId] = useState(null);
   const [depts, setDepts] = useState([]);
   const [settings, setSettings] = useState({ club_name: '', welcome_text: '' });
+
+  const [pendingReq, setPendingReq] = useState(0);
+  const [menu, setMenu] = useState(false);
 
   const say = useCallback((msg, isErr = false) => {
     setToast({ msg, err: isErr });
@@ -75,6 +79,12 @@ export default function AdminPage() {
   useEffect(() => {
     if (info?.is_admin) loadBasics();
   }, [info, loadBasics]);
+
+  useEffect(() => {
+    if (!semId || !info?.is_admin) return;
+    supabase.from('reduction_requests').select('id', { count: 'exact', head: true }).eq('semester_id', semId).eq('status', 'pending')
+      .then(({ count }) => setPendingReq(count || 0));
+  }, [semId, tab, info]);
 
   const doLogin = async (e) => {
     e.preventDefault();
@@ -143,51 +153,53 @@ export default function AdminPage() {
   const sem = semesters.find((s) => s.id === semId) || null;
   const common = { sem, semesters, depts, say, reload: loadBasics };
 
+  const pick = (k) => { setTab(k); setMenu(false); };
+
   return (
     <>
-      <div className="hero">
-        <div className="inner" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <h1><span>[{settings.club_name || 'Club'}]</span> Admin</h1>
-          <div className="actions" style={{ margin: 0 }}>
-            <a href="/" style={{ color: '#fff' }}>Member page</a>
-            <span style={{ color: '#d6dcef' }}>{session.user.email}</span>
-            <button className="ghost small" onClick={() => supabase.auth.signOut()}>Sign out</button>
-          </div>
+      <div className="topbar">
+        <button className="ghost small menu-btn" onClick={() => setMenu((v) => !v)} aria-label="Menu">☰</button>
+        <div className="brand"><span>{settings.club_name || 'Club'}</span> Admin</div>
+        <div className="top-semester">
+          <select value={semId ?? ''} onChange={(e) => setSemId(Number(e.target.value))} aria-label="Semester">
+            {semesters.map((s) => (
+              <option key={s.id} value={s.id}>{s.name}{s.is_current ? ' (current)' : ''}</option>
+            ))}
+          </select>
+        </div>
+        <div className="top-right">
+          <a href="/">Member page</a>
+          <span className="top-email">{session.user.email}</span>
+          <button className="ghost small" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </div>
       </div>
-      <div className="wrap">
-        <div className="toolbar">
-          <div>
-            <label>Semester</label>
-            <select value={semId ?? ''} onChange={(e) => setSemId(Number(e.target.value))}>
-              {semesters.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}{s.is_current ? ' (current)' : ''}</option>
+      <div className="admin-shell">
+        <nav className={`side ${menu ? 'open' : ''}`}>
+          {NAV.map((g, gi) => (
+            <div key={gi} className="side-group">
+              {g.title && <div className="side-title">{g.title}</div>}
+              {g.items.map(([k, l]) => (
+                <button key={k} className={`side-item ${tab === k ? 'on' : ''}`} onClick={() => pick(k)}>
+                  {l}
+                  {k === 'requests' && pendingReq > 0 && <span className="badge amber">{pendingReq}</span>}
+                </button>
               ))}
-            </select>
-          </div>
-          {sem && (
-            <div className="muted small" style={{ paddingBottom: 10 }}>
-              Registration: {sem.opens_at ? new Date(sem.opens_at).toLocaleString('en-GB') : 'no opening time'} →{' '}
-              {sem.closes_at ? new Date(sem.closes_at).toLocaleString('en-GB') : 'no closing time'}
             </div>
-          )}
-        </div>
-        <div className="tabs">
-          {TABS.map(([k, l]) => (
-            <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
           ))}
-        </div>
-
-        {!sem && tab !== 'setup' && (
-          <div className="notice info">Create your first semester under “Club setup”.</div>
-        )}
-        {tab === 'setup' && <AdminSetup {...common} settings={settings} session={session} setSemId={setSemId} />}
-        {sem && tab === 'overview' && <OverviewTab {...common} />}
-        {sem && tab === 'people' && <PeopleTab {...common} />}
-        {sem && tab === 'lead' && <LeadTab {...common} />}
-        {sem && tab === 'requests' && <RequestsTab {...common} />}
-        {sem && tab === 'events' && <AdminEvents {...common} />}
-        {sem && tab === 'activity' && <ActivityTab {...common} />}
+        </nav>
+        <main className="main">
+          {!sem && tab !== 'setup' && (
+            <div className="notice info">Create your first semester under “Club setup”.</div>
+          )}
+          {tab === 'setup' && <AdminSetup {...common} settings={settings} session={session} setSemId={setSemId} />}
+          {sem && tab === 'dashboard' && <DashboardTab {...common} go={pick} />}
+          {sem && tab === 'overview' && <OverviewTab {...common} />}
+          {sem && tab === 'people' && <PeopleTab {...common} />}
+          {sem && tab === 'lead' && <LeadTab {...common} />}
+          {sem && tab === 'requests' && <RequestsTab {...common} />}
+          {sem && tab === 'events' && <AdminEvents {...common} />}
+          {sem && tab === 'activity' && <ActivityTab {...common} />}
+        </main>
       </div>
       {toast && <div className={`toast ${toast.err ? 'err' : ''}`}>{toast.msg}</div>}
     </>
