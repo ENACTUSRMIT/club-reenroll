@@ -151,3 +151,66 @@ th { background: #f7f8fc; font-size: 12.5px; color: var(--muted); text-transform
   .events { grid-template-columns: 1fr; }
   .grid-slots { grid-template-columns: 1fr 70px 100px; }
 }
+
+/* ---------- admin shell (sidebar layout) ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: var(--navy); color: #fff; }
+.topbar .brand { font-weight: 700; font-size: 17px; white-space: nowrap; }
+.topbar .brand span { color: var(--gold); }
+.topbar select { width: auto; min-width: 190px; padding: 6px 10px; }
+.top-right { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.top-right a { color: #fff; }
+.top-email { color: #d6dcef; }
+.menu-btn { display: none; }
+.admin-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: calc(100vh - 56px); }
+.side { background: #fff; border-right: 1px solid var(--line); padding: 14px 10px; position: sticky; top: 56px; align-self: start; height: calc(100vh - 56px); overflow-y: auto; }
+.side-group { margin-bottom: 14px; }
+.side-title { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 4px 12px; }
+.side-item { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: transparent; color: var(--text); border: 0; border-radius: 8px; padding: 8px 12px; font-weight: 500; }
+.side-item:hover:not(:disabled) { background: #eef0f6; }
+.side-item.on { background: var(--blue-bg); color: var(--navy); font-weight: 700; }
+.main { padding: 18px 22px 40px; max-width: 1280px; width: 100%; }
+
+.dash-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.dash-grid > .card { margin: 0; }
+.span-12 { grid-column: span 12; } .span-7 { grid-column: span 7; } .span-5 { grid-column: span 5; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.card-head h2 { margin: 0; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.kpi { padding: 2px 4px; border-right: 1px solid var(--line); }
+.kpi:last-child { border-right: 0; }
+.kpi-value { font-size: 30px; font-weight: 700; line-height: 1.15; }
+.kpi-value.green { color: var(--green); } .kpi-value.amber { color: var(--amber); }
+.kpi-label { font-weight: 600; font-size: 13.5px; }
+
+.todo-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.todo-row:first-child { border-top: 0; }
+.stack { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: #e6e9f2; }
+.stack-seg.green { background: var(--green); } .stack-seg.amber { background: #e0a21b; } .stack-seg.grey { background: #c4c9d8; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13.5px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.dot.green { background: var(--green); } .dot.amber { background: #e0a21b; } .dot.grey { background: #c4c9d8; }
+
+.bar { height: 8px; background: #e6e9f2; border-radius: 99px; overflow: hidden; margin: 4px 0; }
+.bar-fill { height: 100%; background: var(--green); }
+.bar-fill.amber { background: #e0a21b; } .bar-fill.red { background: #d92d20; }
+.fill-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 70px; gap: 14px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.fill-row:first-of-type { border-top: 0; }
+.fill-name { font-weight: 600; }
+.fill-num { text-align: right; font-weight: 700; font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.chip { font-size: 12.5px; padding: 2px 8px; border-radius: 8px; background: #f1f3f9; border: 1px solid var(--line); }
+.chip.full { background: var(--red-bg); border-color: #f1c5c0; color: var(--red); }
+
+@media (max-width: 900px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .menu-btn { display: inline-block; }
+  .side { display: none; position: fixed; top: 56px; left: 0; width: 250px; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .side.open { display: block; }
+  .top-email { display: none; }
+  .span-7, .span-5 { grid-column: span 12; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { border-right: 0; }
+  .fill-row { grid-template-columns: 1fr 60px; }
+  .fill-name { grid-column: 1 / -1; }
+  .main { padding: 14px 12px 40px; }
+}
