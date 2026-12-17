@@ -1,0 +1,23 @@
+name: Keep Supabase awake
+
+# Supabase pauses free projects after 7 days without activity.
+# This runs a tiny read on the 1st, 7th, 13th, 19th, 25th and 31st of each month,
+# so the gap is never longer than 6 days.
+on:
+  schedule:
+    - cron: '17 3 */6 * *'
+  workflow_dispatch: # lets you also run it by hand (Actions tab -> Run workflow)
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one row from the database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail --silent --show-error --retry 3 \
+            "$SUPABASE_URL/rest/v1/settings?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
