@@ -17,7 +17,15 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl --fail --silent --show-error --retry 3 \
-            "$SUPABASE_URL/rest/v1/settings?select=id&limit=1" \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          # New-style keys (sb_publishable_...) go in the apikey header only;
+          # old-style keys (eyJ...) are also sent as a bearer token.
+          if [[ "$SUPABASE_ANON_KEY" == sb_* ]]; then
+            curl --fail --silent --show-error --retry 3 \
+              "$SUPABASE_URL/rest/v1/settings?select=id&limit=1" \
+              -H "apikey: $SUPABASE_ANON_KEY"
+          else
+            curl --fail --silent --show-error --retry 3 \
+              "$SUPABASE_URL/rest/v1/settings?select=id&limit=1" \
+              -H "apikey: $SUPABASE_ANON_KEY" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          fi
