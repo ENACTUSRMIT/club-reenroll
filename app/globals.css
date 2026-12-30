@@ -225,13 +225,16 @@ th { background: #f7f8fc; font-size: 12.5px; color: var(--muted); text-transform
 .member h1, .member h2, .member h3, .member .name, .member .big, .member .no, .member .kicker { font-family: var(--display), sans-serif; text-transform: uppercase; }
 
 .member .hero { background: #fff; color: var(--ink); padding: 0; }
-.member .cover { position: relative; overflow: hidden; padding: 18px 20px 14px; }
-.member .cover .shell { position: relative; z-index: 1; }
-.member .logo { display: block; width: 132px; height: auto; max-height: 92px; object-fit: contain; object-position: left; margin-bottom: 26px; }
-.member .hero h1 { font-size: clamp(46px, 14vw, 82px); font-weight: 700; line-height: 1.08; margin: 0; color: var(--charcoal); }
-.member .hero h1 em { display: block; font-style: normal; width: max-content; font-size: 0.92em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.member .arrow { position: absolute; right: 0; top: 0; width: 44%; max-width: 260px; height: auto; }
-.member .band { background: var(--ink); color: #fff; padding: 16px 20px 18px; }
+.member .hero { --arrow: clamp(70px, 24vw, 176px); }
+.member .cover { position: relative; z-index: 1; padding: 20px 20px 16px; }
+.member .cover .shell { position: relative; }
+.member .logo { display: block; width: 156px; height: auto; max-height: 108px; object-fit: contain; object-position: left; margin: 0 0 22px; }
+.member .hero h1 { position: relative; z-index: 1; font-size: clamp(34px, 10.6vw, 72px); font-weight: 700; line-height: 1.08; margin: 0; color: var(--charcoal); }
+.member .hero h1 em { display: block; font-style: normal; width: max-content; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* 0.358 = share of the arrow below its wing line; 16px = the cover's bottom padding */
+.member .arrow { position: absolute; right: 0; bottom: calc(var(--arrow) * -0.358 - 16px); width: var(--arrow); height: auto; pointer-events: none; }
+.member .band { background: var(--ink); color: #fff; padding: 18px 20px 20px; min-height: calc(var(--arrow) * 0.358 + 20px); }
+.member .band .shell { padding-right: calc(var(--arrow) * 0.8); }
 .member .kicker { margin: 0; font-size: 20px; font-weight: 600; color: var(--gold); }
 .member .welcome { margin: 4px 0 0; white-space: pre-line; font-size: 14px; }
 .member .hero.compact .cover { padding: 10px 20px; }

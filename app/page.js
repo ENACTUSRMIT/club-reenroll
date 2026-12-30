@@ -210,11 +210,12 @@ export default function MemberPage() {
               ? <img className="logo" src={settings.logo_url} alt={settings.club_name} />
               : <img className="logo" src="/logo-enactus.png" alt={`Enactus – ${settings.club_name}`} />}
             <h1>Member<em>Re-enrollment</em></h1>
+            {/* the club's paper arrow: its wings sit exactly on the top edge of the black band, as on the training deck cover */}
+            <svg className="arrow" viewBox="0 0 558 559" aria-hidden="true">
+              <path fill="#fcc222" d="M199 0 558 359H398L199 559 0 359h199z" />
+              <path fill="#c68c2b" d="M176 359h23v200zM398 359l80-81-55 81z" />
+            </svg>
           </div>
-          <svg className="arrow" viewBox="0 0 560 560" aria-hidden="true">
-            <path fill="#f3c44b" d="M200 0 480 280 560 360H420L200 560 0 360h200z" />
-            <path fill="#c48f2f" d="M178 360h22v200zM480 280l-80 80h24z" />
-          </svg>
         </div>
         <div className="band">
           <div className="shell">
