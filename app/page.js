@@ -401,7 +401,7 @@ export default function MemberPage() {
           <div className="shell">
             {isActive && (
               <div className="meter">
-                <span><b>{counted} / {effectiveMin}</b> events · {counted >= effectiveMin ? 'Minimum reached' : `${effectiveMin - counted} to go`}</span>
+                <span><b>{counted} / {effectiveMin}</b> events | {counted >= effectiveMin ? 'Minimum reached' : `${effectiveMin - counted} to go`}</span>
                 <div className="track" role="progressbar" aria-label="Events joined" aria-valuemin={0} aria-valuemax={effectiveMin} aria-valuenow={Math.min(counted, effectiveMin)}>
                   <div style={{ width: `${Math.min(100, (counted / Math.max(effectiveMin, 1)) * 100)}%` }} />
                 </div>
@@ -457,7 +457,7 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
           {applied.length > 0 && <span className="tag solid">{applied.some((l) => l.status === 'selected') ? 'Leadboard' : 'Lead applied'}</span>}
           {!reg && ev.is_mandatory && <span className="tag alert">Required</span>}
           {!reg && !allowed && <span className="tag">Other departments</span>}
-          {!reg && allFull && <span className="tag">Full · waitlist</span>}
+          {!reg && allFull && <span className="tag">Full | waitlist</span>}
           <span className="toggle" aria-hidden="true">{open ? '−' : '+'}</span>
         </span>
       </button>
@@ -473,7 +473,7 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
               return (
                 <span key={s.department_id} className={`slot ${isFull ? 'full' : ''}`}>
                   {deptName[s.department_id]}: {s.capacity === null ? `${s.taken} joined` : `${s.taken}/${s.capacity}`}
-                  {isFull ? ' · Full' : ''}
+                  {isFull ? ' | Full' : ''}
                   {isFull && s.waiting > 0 ? ` (+${s.waiting} waiting)` : ''}
                 </span>
               );

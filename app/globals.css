@@ -252,7 +252,7 @@ th { background: #f7f8fc; font-size: 12.5px; color: var(--muted); text-transform
 .member .notice { border-radius: 0; border-left: 4px solid currentColor; }
 .member .status { margin: 0 0 4px; padding: 0 0 12px; border-bottom: 1px solid var(--rule); text-align: center; font-size: 13px; color: var(--muted); }
 .member .status b { color: var(--ink); }
-.member .status::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--muted); }
+.member .status::before { content: ''; display: inline-block; width: 3px; height: 13px; margin-right: 8px; vertical-align: -2px; background: var(--muted); }
 .member .status.ok::before { background: var(--green); }
 .member .status.warn::before { background: var(--amber); }
 .member .how { margin-bottom: 14px; }
@@ -290,7 +290,7 @@ th { background: #f7f8fc; font-size: 12.5px; color: var(--muted); text-transform
 .member .tag.solid { background: var(--gold); color: var(--ink); }
 .member .tag.alert { background: var(--red); color: #fff; }
 .member .toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 28px; font-weight: 400; color: var(--orange); }
-.member .banner { display: block; align-self: stretch; height: 150px; margin: 0 -32px 10px 0; background-size: cover; background-position: center; border-radius: 4px; }
+.member .banner { display: block; align-self: stretch; aspect-ratio: 2 / 1; margin: 0 -32px 10px 0; background-size: cover; background-position: center; border-radius: 4px; }
 .member .has-pic .face { margin: 0; }
 .member .has-pic .toggle { top: auto; bottom: 16px; transform: none; }
 .member .poster .body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 20px; }

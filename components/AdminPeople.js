@@ -85,7 +85,7 @@ export function PeopleTab({ sem, depts, say }) {
     <>
       <div className="card">
         <div className="row" style={{ alignItems: 'center' }}>
-          <div><b>{total}</b> members registered · <b>{active}</b> active · <b>{total - active}</b> inactive / last day</div>
+          <div><b>{total}</b> members registered | <b>{active}</b> active | <b>{total - active}</b> inactive / last day</div>
           <div style={{ flex: '0 0 auto' }}>
             <button className="gold" onClick={doExport}>Export to Excel</button>
           </div>
@@ -227,7 +227,7 @@ export function LeadTab({ sem, depts, say }) {
             const apps = data.leads.filter((l) => l.event_id === ev.id && l.position === p);
             return (
               <div key={p} style={{ marginBottom: 12 }}>
-                <p className="sub">{p} · {apps.length} applicant{apps.length === 1 ? '' : 's'}</p>
+                <p className="sub">{p} | {apps.length} applicant{apps.length === 1 ? '' : 's'}</p>
                 {apps.length === 0 ? <span className="muted small">No applicants yet.</span> : (
                   <table>
                     <thead><tr><th>Applicant</th><th>Dept</th><th>Status</th><th>Other applications</th><th /></tr></thead>
