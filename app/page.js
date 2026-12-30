@@ -302,8 +302,9 @@ export default function MemberPage() {
             <details className="how">
               <summary>How slots and Leadboard work</summary>
               <p>
-                An event is only open to the departments listed on it. Register as a <b>Member</b> in the slot of your department, and/or <b>apply
-                for a Leadboard position</b> – the Executive Board picks the leaders afterwards. Being selected for a Leadboard position releases
+                Register as a <b>Member</b> in the slot of your department. Taking a slot of another department is a <b>cross role</b>: give a reason
+                and the Executive Board approves it. You can also <b>apply for a Leadboard position</b> in events that have a slot for your
+                department – the Board picks the leaders afterwards. Being selected for a Leadboard position releases
                 your Member slot in that event.
               </p>
             </details>
@@ -362,8 +363,8 @@ export default function MemberPage() {
               <ul className="summary">
                 {myRegs.map((r) => (
                   <li key={`r${r.event_id}`}>
-                    <span><b>{eventName(r.event_id)}</b><small>Member ({deptName[r.slot_department_id]})</small></span>
-                    <span className={`badge ${r.status === 'confirmed' ? 'green' : 'blue'}`}>
+                    <span><b>{eventName(r.event_id)}</b><small>Member ({deptName[r.slot_department_id]}){r.is_cross ? ', cross role' : ''}</small></span>
+                    <span className={`badge ${r.status === 'confirmed' ? 'green' : r.status === 'pending_cross' ? 'amber' : 'blue'}`}>
                       {REG_LABEL[r.status]}{r.status === 'waitlist' ? ` #${r.wait_pos}` : ''}
                     </span>
                   </li>
@@ -437,12 +438,15 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
   const ownSlots = slots.filter((x) => isOwn(x.department_id));
   const allowed = ownSlots.length > 0; // events are only open to the departments that have a slot
   const [role, setRole] = useState('');
+  const [reason, setReason] = useState('');
   const chosen = Number(role) || ownSlot?.department_id;
+  // taking a slot of another department is a "cross role": needs a reason and the Executive Board's approval
+  const isCross = Boolean(chosen) && !isOwn(chosen);
   const chosenSlot = slots.find((s) => s.department_id === chosen);
   const full = chosenSlot && chosenSlot.capacity !== null && chosenSlot.taken >= chosenSlot.capacity;
 
   const [open, setOpen] = useState(false);
-  const cls = reg?.status === 'confirmed' ? 'green' : 'blue';
+  const cls = reg?.status === 'confirmed' ? 'green' : reg?.status === 'pending_cross' ? 'amber' : 'blue';
   const allFull = allowed && ownSlots.every((s) => s.capacity !== null && s.taken >= s.capacity);
   const applied = leads.filter((l) => l.status !== 'rejected');
 
@@ -455,7 +459,7 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
           {reg && <span className="tag solid">{REG_LABEL[reg.status]}</span>}
           {applied.length > 0 && <span className="tag solid">{applied.some((l) => l.status === 'selected') ? 'Leadboard' : 'Lead applied'}</span>}
           {!reg && ev.is_mandatory && <span className="tag alert">Required</span>}
-          {!reg && !allowed && <span className="tag">Other departments</span>}
+          {!reg && !allowed && slots.length > 0 && <span className="tag">Cross role only</span>}
           {!reg && allFull && <span className="tag">Full | waitlist</span>}
           <span className="toggle" aria-hidden="true">{open ? '−' : '+'}</span>
         </span>
@@ -488,7 +492,7 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
               {reg.status === 'waitlist' ? ` #${reg.wait_pos}` : ''}
             </span>{' '}
             <span className="small muted">
-              as Member ({deptName[reg.slot_department_id]})
+              as Member ({deptName[reg.slot_department_id]}){reg.is_cross ? ', cross role' : ''}
             </span>
             <div className="actions">
               <button className="danger small" disabled={!canAct} onClick={() => onCancel(ev.id)}>
@@ -496,27 +500,34 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
               </button>
             </div>
           </div>
-        ) : allowed ? (
+        ) : slots.length > 0 ? (
           <div>
-            {ownSlots.length > 1 && (
+            {(slots.length > 1 || !allowed) && (
               <>
                 <label htmlFor={`role-${ev.id}`} style={{ marginTop: 0 }}>Join as Member of</label>
                 <select id={`role-${ev.id}`} value={String(chosen || '')} onChange={(e) => setRole(e.target.value)}>
-                  {ownSlots.map((s) => (
-                    <option key={s.department_id} value={s.department_id}>{deptName[s.department_id]}</option>
+                  {!allowed && <option value="">Choose a department…</option>}
+                  {slots.map((s) => (
+                    <option key={s.department_id} value={s.department_id}>
+                      {deptName[s.department_id]}{isOwn(s.department_id) ? '' : ' (cross role)'}
+                    </option>
                   ))}
                 </select>
               </>
             )}
+            {isCross && (
+              <>
+                <label htmlFor={`why-${ev.id}`}>Why do you want this role? <span className="hint">(the Executive Board approves cross roles)</span></label>
+                <textarea id={`why-${ev.id}`} value={reason} onChange={(e) => setReason(e.target.value)} />
+              </>
+            )}
             <div className="actions">
-              <button disabled={!canAct || !chosen} onClick={() => onRegister(ev.id, chosen, '')}>
-                {full ? 'Join waitlist' : 'Register as Member'}
+              <button disabled={!canAct || !chosen || (isCross && !reason.trim())} onClick={() => onRegister(ev.id, chosen, isCross ? reason : '')}>
+                {full ? 'Join waitlist' : isCross ? 'Request this role' : 'Register as Member'}
               </button>
             </div>
           </div>
-        ) : (
-          <div className="muted small">This event is not open for your department.</div>
-        )}
+        ) : null}
 
         {allowed && (ev.lead_positions || []).length > 0 && (
           <>
