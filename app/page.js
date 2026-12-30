@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Be_Vietnam_Pro } from 'next/font/google';
+import { Be_Vietnam_Pro, Oswald } from 'next/font/google';
 import { supabase, rpc } from '@/lib/supabase';
 import { REG_LABEL, STATUS_LABEL, countdown, fmtDateTime, normSid, windowState } from '@/lib/helpers';
 
-const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600', '800', '900'] });
+const font = Be_Vietnam_Pro({ subsets: ['latin', 'vietnamese'], weight: ['400', '500', '600', '700'] });
+const display = Oswald({ subsets: ['latin', 'vietnamese'], weight: ['600', '700'], variable: '--display' });
 const STEPS = [['info', 'Your info'], ['events', 'Events'], ['confirm', 'Summary']];
 
 const emptyForm = { name: '', email: '', dept: '', no: '', status: 'active' };
@@ -179,10 +180,10 @@ export default function MemberPage() {
     (e) => e.is_mandatory && !state?.registrations?.some((r) => r.event_id === e.id && r.status !== 'waitlist')
   );
 
-  if (boot.loading) return <div className={`member ${font.className}`}><div className="loading" role="status">Loading…</div></div>;
+  if (boot.loading) return <div className={`member ${font.className} ${display.variable}`}><div className="loading" role="status">Loading…</div></div>;
   if (boot.error)
     return (
-      <div className={`member ${font.className}`}>
+      <div className={`member ${font.className} ${display.variable}`}>
         <div className="wrap">
           <div className="notice error">
             Could not reach the database: {boot.error}. If the project was paused, ask an admin to restore it in Supabase.
@@ -201,15 +202,25 @@ export default function MemberPage() {
   const viewOnly = isActive && !canAct && !busy;
 
   return (
-    <div className={`member ${font.className}`}>
+    <div className={`member ${font.className} ${display.variable}`}>
       <header className={`hero ${view === 'info' ? '' : 'compact'}`}>
-        <div className="shell">
-          {settings.logo_url
-            ? <img className="logo chip" src={settings.logo_url} alt={settings.club_name} />
-            : <img className="logo" src="/logo-enactus-white.png" alt={`Enactus – ${settings.club_name}`} />}
-          {sem && <p className="kicker">{sem.name}</p>}
-          <h1>Re-enroll<em>Pick your events.</em></h1>
-          {settings.welcome_text ? <p className="welcome">{settings.welcome_text}</p> : null}
+        <div className="cover">
+          <div className="shell">
+            {settings.logo_url
+              ? <img className="logo" src={settings.logo_url} alt={settings.club_name} />
+              : <img className="logo" src="/logo-enactus.png" alt={`Enactus – ${settings.club_name}`} />}
+            <h1>Member<em>Re-enrollment</em></h1>
+          </div>
+          <svg className="arrow" viewBox="0 0 560 560" aria-hidden="true">
+            <path fill="#f3c44b" d="M200 0 480 280 560 360H420L200 560 0 360h200z" />
+            <path fill="#c48f2f" d="M178 360h22v200zM480 280l-80 80h24z" />
+          </svg>
+        </div>
+        <div className="band">
+          <div className="shell">
+            {sem && <p className="kicker">{sem.name}</p>}
+            {settings.welcome_text ? <p className="welcome">{settings.welcome_text}</p> : null}
+          </div>
         </div>
       </header>
 
@@ -247,7 +258,7 @@ export default function MemberPage() {
 
         {sem && view === 'info' && (
           <form id="info-form" onSubmit={(e) => { e.preventDefault(); if (canAct && sid.trim()) saveInfo(); }}>
-            <h2 className="title">Who are you?</h2>
+            <h2 className="title"><span className="big" aria-hidden="true">01</span>Who are you?</h2>
             <div className="card">
               <label htmlFor="sid">Your SID *</label>
               <div className="lookup">
@@ -295,7 +306,7 @@ export default function MemberPage() {
 
         {view === 'events' && (
           <>
-            <h2 className="title">Choose your events</h2>
+            <h2 className="title"><span className="big" aria-hidden="true">02</span>About events</h2>
             <p className="lead">
               Join at least <b>{sem.min_events}</b>. Tap an event to open it.
             </p>
@@ -337,7 +348,7 @@ export default function MemberPage() {
 
         {view === 'confirm' && (
           <>
-            <h2 className="title">Your semester</h2>
+            <h2 className="title"><span className="big" aria-hidden="true">03</span>Your semester</h2>
             <p className="lead">Every choice is saved the moment you make it. There is nothing else to submit.</p>
 
             {counted >= effectiveMin && (
@@ -390,6 +401,7 @@ export default function MemberPage() {
           </>
         )}
 
+        <div className="tiles" aria-hidden="true" />
         <p className="muted small fineprint">
           Enrollment is first come, first served and selections are not guaranteed. If you need support after registering, contact your manager.
         </p>
@@ -447,9 +459,8 @@ function EventCard({ index, ev, avail, state, myDept, depts, deptName, canAct, o
   const applied = leads.filter((l) => l.status !== 'rejected');
 
   return (
-    <article className={`poster tone-${index % 3} ${open ? 'open' : ''}`}>
-      <button type="button" className="face" aria-expanded={open} aria-controls={`ev-${ev.id}`} onClick={() => setOpen(!open)}
-        style={ev.image_url ? { backgroundImage: `linear-gradient(rgba(10,14,28,0.35), rgba(10,14,28,0.85)), url(${ev.image_url})` } : undefined}>
+    <article className={`poster ${open ? 'open' : ''}`}>
+      <button type="button" className="face" aria-expanded={open} aria-controls={`ev-${ev.id}`} onClick={() => setOpen(!open)}>
         <span className="no" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <span className="name">{ev.name}</span>
         <span className="tags">
@@ -463,6 +474,7 @@ function EventCard({ index, ev, avail, state, myDept, depts, deptName, canAct, o
       </button>
       {open && (
         <div className="body" id={`ev-${ev.id}`}>
+          {ev.image_url && <img className="shot" src={ev.image_url} alt="" />}
           {ev.description && <div className="desc">{ev.description}</div>}
         <div>
           <p className="sub">Member slots</p>
