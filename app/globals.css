@@ -290,8 +290,10 @@ th { background: #f7f8fc; font-size: 12.5px; color: var(--muted); text-transform
 .member .tag.solid { background: var(--gold); color: var(--ink); }
 .member .tag.alert { background: var(--red); color: #fff; }
 .member .toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 28px; font-weight: 400; color: var(--orange); }
+.member .banner { display: block; align-self: stretch; height: 150px; margin: 0 -32px 10px 0; background-size: cover; background-position: center; border-radius: 4px; }
+.member .has-pic .face { margin: 0; }
+.member .has-pic .toggle { top: auto; bottom: 16px; transform: none; }
 .member .poster .body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 20px; }
-.member .shot { width: 100%; max-height: 220px; object-fit: cover; }
 .member .desc { white-space: pre-line; font-size: 14px; }
 .member .slot { font-size: 13px; border-radius: 0; border-color: var(--orange); background: #fff; }
 .member .slot.full { background: var(--red-bg); border-color: var(--red); }

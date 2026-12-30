@@ -448,8 +448,9 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
   const applied = leads.filter((l) => l.status !== 'rejected');
 
   return (
-    <article className={`poster ${open ? 'open' : ''}`}>
+    <article className={`poster ${open ? 'open' : ''} ${ev.image_url ? 'has-pic' : ''}`}>
       <button type="button" className="face" aria-expanded={open} aria-controls={`ev-${ev.id}`} onClick={() => setOpen(!open)}>
+        {ev.image_url && <span className="banner" style={{ backgroundImage: `url(${ev.image_url})` }} aria-hidden="true" />}
         <span className="name">{ev.name}</span>
         <span className="tags">
           {reg && <span className="tag solid">{REG_LABEL[reg.status]}</span>}
@@ -462,7 +463,6 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
       </button>
       {open && (
         <div className="body" id={`ev-${ev.id}`}>
-          {ev.image_url && <img className="shot" src={ev.image_url} alt="" />}
           {ev.description && <div className="desc">{ev.description}</div>}
         <div>
           <p className="sub">Member slots</p>
