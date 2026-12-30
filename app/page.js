@@ -205,9 +205,8 @@ export default function MemberPage() {
     <div className={`member ${font.className} ${display.variable}`}>
       <header className={`hero ${view === 'info' ? '' : 'compact'}`}>
         <div className="shell">
-          {settings.logo_url
-            ? <img className="logo" src={settings.logo_url} alt={settings.club_name} />
-            : <img className="logo" src="/logo-enactus.png" alt={`Enactus – ${settings.club_name}`} />}
+          {/* black-text logo built into the app: the header is white, and the uploaded logo is the white-text version */}
+          <img className="logo" src="/logo-enactus.png" alt={`Enactus – ${settings.club_name}`} />
           <h1>Member <em>Re-enrollment</em></h1>
           {sem && <p className="kicker">{sem.name}</p>}
           {settings.welcome_text ? <p className="welcome">{settings.welcome_text}</p> : null}
