@@ -67,7 +67,7 @@ function Timeline({ times }) {
           );
         })}
       </svg>
-      <div className="muted small">{hourly ? 'Per hour' : 'Per day'} · {times.length} seat registrations in total (waitlist included)</div>
+      <div className="muted small">{hourly ? 'Per hour' : 'Per day'} | {times.length} seat registrations in total (waitlist included)</div>
     </>
   );
 }
@@ -206,7 +206,7 @@ export default function DashboardTab({ sem, semesters, depts, say, go }) {
           <details style={{ marginTop: 10 }}>
             <summary className="small" style={{ cursor: 'pointer' }}>Who has not registered yet ({m.missing.length})</summary>
             <div className="muted small" style={{ marginTop: 6 }}>
-              {m.missing.map((p) => `${p.full_name} (${dept[p.department_id] || '—'})`).join(' · ')}
+              {m.missing.map((p) => `${p.full_name} (${dept[p.department_id] || '—'})`).join(' | ')}
             </div>
           </details>
         )}
@@ -226,7 +226,7 @@ export default function DashboardTab({ sem, semesters, depts, say, go }) {
           {prevSem && <span><i className="dot grey" />Not registered: {m.missing.length}</span>}
         </div>
         <div className="muted small" style={{ marginTop: 10 }}>
-          Status chosen: Active {statusCount('active')} · Inactive {statusCount('inactive')} · Last day {statusCount('last_day')}
+          Status chosen: Active {statusCount('active')} | Inactive {statusCount('inactive')} | Last day {statusCount('last_day')}
         </div>
         {!prevSem && <div className="muted small" style={{ marginTop: 6 }}>Create or keep last semester&apos;s data to see who has not registered yet.</div>}
       </div>

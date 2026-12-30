@@ -106,8 +106,8 @@ export default function OverviewTab({ sem, depts, say }) {
                   {ev.is_mandatory && <span className="badge red" style={{ marginLeft: 8 }}>Required</span>}
                   <span className="muted small" style={{ fontWeight: 400, marginLeft: 10 }}>
                     {regs.length - waiting} Member{regs.length - waiting === 1 ? '' : 's'}
-                    {waiting > 0 ? ` · ${waiting} waitlist` : ''}
-                    {(ev.lead_positions || []).length > 0 ? ` · ${leads.length} Leadboard application${leads.length === 1 ? '' : 's'}` : ''}
+                    {waiting > 0 ? ` | ${waiting} waitlist` : ''}
+                    {(ev.lead_positions || []).length > 0 ? ` | ${leads.length} Leadboard application${leads.length === 1 ? '' : 's'}` : ''}
                   </span>
                 </summary>
 
@@ -184,7 +184,7 @@ export default function OverviewTab({ sem, depts, say }) {
                     <tr key={e.id}>
                       <td style={{ position: 'sticky', left: 0, background: '#fff', zIndex: 1, minWidth: 190 }}>
                         {e.full_name}
-                        <div className="muted small">{e.sid} · {dept[e.department_id]}</div>
+                        <div className="muted small">{e.sid} | {dept[e.department_id]}</div>
                       </td>
                       <td>
                         {e.status === 'active' ? <span className={`badge ${c >= m ? 'green' : 'amber'}`}>{c}/{m}</span> : <span className="badge red">{STATUS_LABEL[e.status]}</span>}

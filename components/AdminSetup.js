@@ -31,7 +31,7 @@ function ClubBox({ settings, say, reload }) {
       <h2>Club</h2>
       <label>Club name</label>
       <input type="text" value={f.club_name || ''} onChange={(e) => setF({ ...f, club_name: e.target.value })} />
-      <ImageField label="Club logo" hint="(shown at the top of the member page)" folder="logo" maxSide={400} value={f.logo_url || ''} onChange={(u) => setF({ ...f, logo_url: u })} say={say} />
+      <ImageField label="Club logo" hint="(not used by the current member page, which has its own built-in logo)" folder="logo" maxSide={400} value={f.logo_url || ''} onChange={(u) => setF({ ...f, logo_url: u })} say={say} />
       <label>Welcome message <span className="hint">(shown at the top of the member page)</span></label>
       <textarea value={f.welcome_text || ''} onChange={(e) => setF({ ...f, welcome_text: e.target.value })} />
       <label>Thank-you message <span className="hint">(shown at the bottom when a member registered exactly the minimum; leave empty for the default)</span></label>

@@ -121,7 +121,7 @@ function EventEditor({ ev, depts, say, onChange }) {
         <div>
           <h3 style={{ margin: 0 }}>{ev.name} {ev.is_mandatory && <span className="badge red">Required</span>}</h3>
           <span className="muted small">
-            {anyUnlimited ? 'Unlimited member slots' : `${totalSlots} member slots`} · Leadboard: {(ev.lead_positions || []).join(', ') || 'none'}
+            {anyUnlimited ? 'Unlimited member slots' : `${totalSlots} member slots`} | Leadboard: {(ev.lead_positions || []).join(', ') || 'none'}
           </span>
         </div>
         <button className="ghost small" onClick={() => setOpen(!open)}>{open ? 'Close' : 'Edit'}</button>
@@ -135,7 +135,7 @@ function EventEditor({ ev, depts, say, onChange }) {
           </div>
           <label>Description</label>
           <textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} style={{ minHeight: 120 }} />
-          <ImageField label="Event picture" hint="(optional)" folder="events" maxSide={1200} value={f.image_url} onChange={(u) => setF({ ...f, image_url: u })} say={say} />
+          <ImageField label="Event picture" hint="(optional) Best size: 1200 × 600 px (landscape 2:1). Other shapes get cropped from the edges." folder="events" maxSide={1200} value={f.image_url} onChange={(u) => setF({ ...f, image_url: u })} say={say} />
           <label>Leadboard positions <span className="hint">(comma separated, leave empty if the event has none)</span></label>
           <input type="text" value={f.positions} onChange={(e) => setF({ ...f, positions: e.target.value })} />
           <label className="check" style={{ marginTop: 12 }}>
