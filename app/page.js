@@ -314,10 +314,9 @@ export default function MemberPage() {
               </div>
             )}
             <div className="posters">
-              {events.map((ev, i) => (
+              {events.map((ev) => (
                 <EventCard
                   key={ev.id}
-                  index={i}
                   ev={ev}
                   avail={avail.filter((a) => a.event_id === ev.id)}
                   state={state}
@@ -423,7 +422,7 @@ export default function MemberPage() {
   );
 }
 
-function EventCard({ index, ev, avail, state, myDept, depts, deptName, canAct, onRegister, onCancel, onApply, onWithdraw }) {
+function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegister, onCancel, onApply, onWithdraw }) {
   const slots = [...(ev.event_slots || [])]
     .map((s) => {
       const a = avail.find((x) => x.department_id === s.department_id) || { taken: 0, waiting: 0 };
@@ -451,10 +450,9 @@ function EventCard({ index, ev, avail, state, myDept, depts, deptName, canAct, o
   return (
     <article className={`poster ${open ? 'open' : ''}`}>
       <button type="button" className="face" aria-expanded={open} aria-controls={`ev-${ev.id}`} onClick={() => setOpen(!open)}>
-        <span className="no" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <span className="name">{ev.name}</span>
         <span className="tags">
-          {reg && <span className="tag solid">✓ {REG_LABEL[reg.status]}</span>}
+          {reg && <span className="tag solid">{REG_LABEL[reg.status]}</span>}
           {applied.length > 0 && <span className="tag solid">{applied.some((l) => l.status === 'selected') ? 'Leadboard' : 'Lead applied'}</span>}
           {!reg && ev.is_mandatory && <span className="tag alert">Required</span>}
           {!reg && !allowed && <span className="tag">Other departments</span>}
