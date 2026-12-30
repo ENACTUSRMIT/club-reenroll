@@ -204,19 +204,13 @@ export default function MemberPage() {
   return (
     <div className={`member ${font.className} ${display.variable}`}>
       <header className={`hero ${view === 'info' ? '' : 'compact'}`}>
-        <div className="cover">
-          <div className="shell">
-            {settings.logo_url
-              ? <img className="logo" src={settings.logo_url} alt={settings.club_name} />
-              : <img className="logo" src="/logo-enactus.png" alt={`Enactus – ${settings.club_name}`} />}
-            <h1>Member<em>Re-enrollment</em></h1>
-          </div>
-        </div>
-        <div className="band">
-          <div className="shell">
-            {sem && <p className="kicker">{sem.name}</p>}
-            {settings.welcome_text ? <p className="welcome">{settings.welcome_text}</p> : null}
-          </div>
+        <div className="shell">
+          {settings.logo_url
+            ? <img className="logo" src={settings.logo_url} alt={settings.club_name} />
+            : <img className="logo" src="/logo-enactus.png" alt={`Enactus – ${settings.club_name}`} />}
+          <h1>Member <em>Re-enrollment</em></h1>
+          {sem && <p className="kicker">{sem.name}</p>}
+          {settings.welcome_text ? <p className="welcome">{settings.welcome_text}</p> : null}
         </div>
       </header>
 
@@ -239,7 +233,7 @@ export default function MemberPage() {
         {!sem && <div className="notice warn">There is no open semester yet. Please come back later.</div>}
 
         {sem && (
-          <div className={`notice ${winState === 'open' ? 'ok' : winState === 'before' ? 'info' : 'warn'}`}>
+          <p className={`status ${winState === 'open' ? 'ok' : winState === 'before' ? 'info' : 'warn'}`}>
             {winState === 'before' && (
               <>Registration opens on <b>{fmtDateTime(sem.opens_at)}</b> (in {countdown(new Date(sem.opens_at).getTime() - now)}). You can look around, but registering starts then.</>
             )}
@@ -249,7 +243,7 @@ export default function MemberPage() {
             {winState === 'closed' && (
               <>Registration closed on {fmtDateTime(sem.closes_at)}. If you need a change, please contact the Executive Board.</>
             )}
-          </div>
+          </p>
         )}
 
         {sem && view === 'info' && (
