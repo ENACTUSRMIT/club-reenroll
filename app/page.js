@@ -164,7 +164,7 @@ export default function MemberPage() {
     (e) => e.is_mandatory && !state?.registrations?.some((r) => r.event_id === e.id && r.status !== 'waitlist')
   );
 
-  if (boot.loading) return <div className="wrap">Loading…</div>;
+  if (boot.loading) return <div className="member"><div className="wrap loading" role="status">Loading…</div></div>;
   if (boot.error)
     return (
       <div className="wrap">
@@ -175,19 +175,19 @@ export default function MemberPage() {
     );
 
   return (
-    <>
-      <div className="hero">
+    <div className="member">
+      <header className="hero">
         <div className="inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             {settings.logo_url ? <img src={settings.logo_url} alt="" style={{ height: 52, maxWidth: 140, objectFit: 'contain', flex: '0 0 auto' }} /> : null}
             <h1>
-              <span>[{settings.club_name}]</span> Member Re-enrollment &amp; Event Allocation
+              <span>{settings.club_name}</span> Member Re-enrollment &amp; Event Allocation
               {sem ? ` – ${sem.name}` : ''}
             </h1>
           </div>
           {settings.welcome_text ? <p>{settings.welcome_text}</p> : null}
         </div>
-      </div>
+      </header>
 
       {sem && isActive && (
         <div className="status-bar">
@@ -195,7 +195,7 @@ export default function MemberPage() {
             <strong>
               {counted} / {effectiveMin} events
             </strong>
-            <div className="progress">
+            <div className="progress" role="progressbar" aria-label="Events joined" aria-valuemin={0} aria-valuemax={effectiveMin} aria-valuenow={Math.min(counted, effectiveMin)}>
               <div style={{ width: `${Math.min(100, (counted / Math.max(effectiveMin, 1)) * 100)}%` }} />
             </div>
             {counted >= effectiveMin ? (
@@ -207,7 +207,7 @@ export default function MemberPage() {
         </div>
       )}
 
-      <div className="wrap">
+      <main className="wrap">
         {!sem && <div className="notice warn">There is no open semester yet. Please come back later.</div>}
 
         {sem && (
@@ -227,9 +227,9 @@ export default function MemberPage() {
         {sem && (
           <div className="card">
             <h2>1. Personal information &amp; status</h2>
-            <label>Your SID *</label>
+            <label htmlFor="sid">Your SID *</label>
             <div className="row">
-              <input type="text" value={sid} placeholder="e.g. s3987654" onChange={(e) => setSid(e.target.value)}
+              <input id="sid" type="text" autoCapitalize="none" autoCorrect="off" value={sid} placeholder="e.g. s3987654" onChange={(e) => setSid(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && lookup()} />
               <div style={{ flex: '0 0 auto' }}>
                 <button className="ghost" onClick={lookup} disabled={busy || !sid.trim()}>Find my registration</button>
@@ -237,30 +237,32 @@ export default function MemberPage() {
             </div>
             <div className="hint">Already registered? Enter your SID and press the button to see or change your choices.</div>
 
-            <label>Full name *</label>
-            <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            <label>RMIT mail *</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <label htmlFor="name">Full name *</label>
+            <input id="name" type="text" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <label htmlFor="email">RMIT mail *</label>
+            <input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             <div className="row">
               <div>
-                <label>Department *</label>
-                <select value={form.dept} onChange={(e) => setForm({ ...form, dept: e.target.value })}>
+                <label htmlFor="dept">Department *</label>
+                <select id="dept" value={form.dept} onChange={(e) => setForm({ ...form, dept: e.target.value })}>
                   <option value="">Choose…</option>
                   {depts.filter((d) => !(d.covers || []).length).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </div>
               <div>
-                <label>This is my … semester in the club <span className="hint">(number, trial semester counts)</span></label>
-                <input type="number" min="1" value={form.no} onChange={(e) => setForm({ ...form, no: e.target.value })} />
+                <label htmlFor="semno">This is my … semester in the club <span className="hint">(number, trial semester counts)</span></label>
+                <input id="semno" type="number" inputMode="numeric" min="1" value={form.no} onChange={(e) => setForm({ ...form, no: e.target.value })} />
               </div>
             </div>
-            <label>Will you be back on board with us? *</label>
-            {Object.entries(STATUS_LABEL).map(([v, l]) => (
-              <label key={v} className="radio">
-                <input type="radio" name="status" checked={form.status === v} onChange={() => setForm({ ...form, status: v })} />
-                <span>{l}</span>
-              </label>
-            ))}
+            <fieldset>
+              <legend>Will you be back on board with us? *</legend>
+              {Object.entries(STATUS_LABEL).map(([v, l]) => (
+                <label key={v} className="radio">
+                  <input type="radio" name="status" checked={form.status === v} onChange={() => setForm({ ...form, status: v })} />
+                  <span>{l}</span>
+                </label>
+              ))}
+            </fieldset>
             {form.status !== 'active' && (
               <div className="notice warn" style={{ marginTop: 8 }}>
                 If you choose Inactive or Last day, any event you registered for will be released. You can switch back to Active any time while registration is open.
@@ -361,9 +363,9 @@ export default function MemberPage() {
         <p className="muted small" style={{ textAlign: 'center' }}>
           Enrollment is first come, first served and selections are not guaranteed. If you need support after registering, contact your manager.
         </p>
-      </div>
-      {toast && <div className={`toast ${toast.err ? 'err' : ''}`}>{toast.msg}</div>}
-    </>
+      </main>
+      {toast && <div className={`toast ${toast.err ? 'err' : ''}`} role={toast.err ? 'alert' : 'status'}>{toast.msg}</div>}
+    </div>
   );
 }
 
@@ -391,7 +393,7 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
 
   return (
     <div className="event">
-      <div className="pic" style={ev.image_url ? { backgroundImage: `url(${ev.image_url})` } : undefined} />
+      {ev.image_url && <div className="pic" style={{ backgroundImage: `url(${ev.image_url})` }} />}
       <div className="body">
         <div className="title">
           <h3 style={{ margin: 0 }}>{ev.name}</h3>
@@ -408,6 +410,7 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
               return (
                 <span key={s.department_id} className={`slot ${isFull ? 'full' : ''}`}>
                   {deptName[s.department_id]}: {s.capacity === null ? `${s.taken} joined` : `${s.taken}/${s.capacity}`}
+                  {isFull ? ' · Full' : ''}
                   {isFull && s.waiting > 0 ? ` (+${s.waiting} waiting)` : ''}
                 </span>
               );
@@ -435,8 +438,8 @@ function EventCard({ ev, avail, state, myDept, depts, deptName, canAct, onRegist
           <div>
             {ownSlots.length > 1 && (
               <>
-                <label style={{ marginTop: 0 }}>Join as Member of</label>
-                <select value={String(chosen || '')} onChange={(e) => setRole(e.target.value)}>
+                <label htmlFor={`role-${ev.id}`} style={{ marginTop: 0 }}>Join as Member of</label>
+                <select id={`role-${ev.id}`} value={String(chosen || '')} onChange={(e) => setRole(e.target.value)}>
                   {ownSlots.map((s) => (
                     <option key={s.department_id} value={s.department_id}>{deptName[s.department_id]}</option>
                   ))}
@@ -513,12 +516,12 @@ function ReductionBox({ reduction, counted, min, canAct, onSend, onCancel }) {
       </p>
       <div className="row">
         <div>
-          <label>Events I can join</label>
-          <input type="number" min="0" max={min} value={n} onChange={(e) => setN(Number(e.target.value))} />
+          <label htmlFor="reduce-n">Events I can join</label>
+          <input id="reduce-n" inputMode="numeric" type="number" min="0" max={min} value={n} onChange={(e) => setN(Number(e.target.value))} />
         </div>
         <div style={{ flex: '3 1 300px' }}>
-          <label>Reason</label>
-          <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
+          <label htmlFor="reduce-why">Reason</label>
+          <input id="reduce-why" type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
         </div>
       </div>
       <div className="actions">
